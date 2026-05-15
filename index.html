@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Eigenbild">
+<meta name="theme-color" content="#EDE2D2">
+<meta name="description" content="Eigenbild – dini Beleg, dini Gschicht">
+<link rel="apple-touch-icon" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' fill='%23EDE2D2'/%3E%3Cpath d='M40 70 Q60 30 100 28 Q140 30 160 70 Q145 45 100 42 Q55 45 40 70 Z' fill='%232A1404'/%3E%3Cpath d='M50 85 Q52 60 100 56 Q148 60 150 85 Q150 130 100 178 Q50 130 50 85 Z' fill='%23DDBFA0'/%3E%3Cellipse cx='70' cy='110' rx='10' ry='6' fill='%23ECE0CE'/%3E%3Ccircle cx='70' cy='110' r='5' fill='%236B3820'/%3E%3Ccircle cx='70' cy='110' r='3' fill='%231A0805'/%3E%3Cellipse cx='130' cy='110' rx='10' ry='6' fill='%23ECE0CE'/%3E%3Ccircle cx='130' cy='110' r='5' fill='%236B3820'/%3E%3Ccircle cx='130' cy='110' r='3' fill='%231A0805'/%3E%3Cpath d='M80 148 Q100 142 120 148 Q108 162 100 164 Q92 162 80 148 Z' fill='%237E3520'/%3E%3C/svg%3E">
+<title>Eigenbild</title>
+<style>
+:root{
+  --bg:#EDE2D2;
+  --bg-soft:#F5EBE0;
+  --card:#FAF3E7;
+  --line:#1A0E04;
+  --hair:#2A1404;
+  --label:#2A1405;
+  --muted:#9A7858;
+  --soft:#C4A87C;
+  --sep:#D8C8B0;
+  --green:#7E3520;
+  --terra:#7E3520;
+  --bronze:#6B3820;
+  --skin:#DDBFA0;
+  --skin-light:#ECE0CE;
+  --error:#8B2A1A;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{overflow:hidden;height:100%;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;background:var(--bg);color:var(--label);overscroll-behavior:none}
+button{border:none;background:none;cursor:pointer;font-family:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+input{border:none;font-family:inherit;outline:none}
+
+/* App container */
+#app{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg);overflow:hidden}
+
+/* Screens */
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg);animation:fadeIn 0.25s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateX(8px)}to{opacity:1;transform:translateX(0)}}
+
+/* Scroll area */
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+
+/* Header */
+.header{padding:max(env(safe-area-inset-top,20px), 18px) 22px 14px;background:var(--bg);position:relative;z-index:2}
+.header-back{display:inline-flex;align-items:center;gap:6px;color:var(--bronze);font-size:15px;font-weight:500;padding:6px 0}
+.h1{font-family:Georgia,serif;font-size:30px;font-weight:500;color:var(--label);letter-spacing:1px;line-height:1.15;margin-top:8px}
+.h2{font-family:Georgia,serif;font-size:22px;font-weight:500;color:var(--label);letter-spacing:0.5px}
+.subtitle{font-size:14px;color:var(--muted);margin-top:6px;line-height:1.45}
+.eyebrow{font-size:10px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;font-weight:500}
+
+/* Cards */
+.card{background:var(--card);border-radius:14px;overflow:hidden}
+.card-pad{padding:14px 16px}
+.row{display:flex;align-items:center;gap:12px;padding:13px 16px;cursor:pointer;transition:background 0.15s}
+.row:active{background:rgba(122,90,60,0.06)}
+.row-left{flex-shrink:0;width:44px;height:44px;border-radius:12px;background:var(--bg-soft);display:flex;align-items:center;justify-content:center;font-size:22px}
+.row-content{flex:1;min-width:0}
+.row-title{font-size:15px;color:var(--label);font-weight:500;margin-bottom:2px}
+.row-sub{font-size:12px;color:var(--muted)}
+.row-right{flex-shrink:0;text-align:right}
+.row-amount{font-size:15px;color:var(--label);font-weight:600}
+.row-tag{font-size:10px;color:var(--green);margin-top:3px;letter-spacing:0.5px}
+.sep{height:1px;background:var(--sep);opacity:0.5;margin-left:72px}
+
+/* Big primary button */
+.btn{width:100%;padding:16px;border-radius:14px;background:var(--label);color:var(--bg);font-size:16px;font-weight:600;letter-spacing:0.3px;transition:opacity 0.15s;cursor:pointer;font-family:inherit}
+.btn:active{opacity:0.85}
+.btn[disabled]{background:var(--sep);color:var(--muted);cursor:default}
+.btn-soft{background:var(--card);color:var(--label);border:1px solid var(--sep)}
+.btn-area{padding:14px 20px max(env(safe-area-inset-bottom,16px), 28px);background:var(--bg);border-top:0.5px solid var(--sep)}
+
+/* Tab bar */
+.tabbar{display:flex;justify-content:space-around;padding:8px 0 max(env(safe-area-inset-bottom,16px), 18px);background:var(--bg);border-top:0.5px solid var(--sep);position:relative;z-index:2}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;cursor:pointer;opacity:0.4;transition:opacity 0.15s}
+.tab.active{opacity:1}
+.tab-icon{width:24px;height:24px;display:flex;align-items:center;justify-content:center}
+.tab-label{font-size:10px;font-weight:500;color:var(--label);letter-spacing:0.3px}
+.tab.active .tab-label{color:var(--terra)}
+
+/* Pill */
+.pill{padding:6px 13px;border-radius:18px;font-size:12px;font-weight:500;background:var(--card);color:var(--muted);border:1px solid var(--sep);cursor:pointer;white-space:nowrap;transition:all 0.15s;display:inline-block}
+.pill.active{background:var(--label);color:var(--bg);border-color:var(--label)}
+
+/* Total hero */
+.total-hero{margin:0 18px;border-radius:18px;background:linear-gradient(135deg,#2A1404,#1A0E04);padding:22px 24px 24px;color:var(--bg);position:relative;overflow:hidden}
+.total-hero::before{content:"";position:absolute;top:-30px;right:-30px;width:120px;height:120px;border-radius:50%;background:rgba(196,168,124,0.08)}
+.total-hero::after{content:"";position:absolute;bottom:-40px;left:30px;width:80px;height:80px;border-radius:50%;background:rgba(196,168,124,0.05)}
+.total-label{font-size:10px;letter-spacing:2.5px;color:var(--soft);text-transform:uppercase;font-weight:500;position:relative}
+.total-amount{font-family:Georgia,serif;font-size:38px;font-weight:500;margin-top:4px;letter-spacing:0.5px;position:relative}
+.total-chips{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;position:relative}
+.total-chip{background:rgba(237,226,210,0.15);border:1px solid rgba(237,226,210,0.2);padding:4px 10px;border-radius:14px;font-size:11px;color:var(--bg);font-weight:500}
+
+/* Onboarding */
+.onb-center{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:0 28px}
+.onb-logo{width:88px;height:88px;margin-bottom:24px}
+.onb-headline{font-family:Georgia,serif;font-size:30px;font-weight:500;text-align:center;line-height:1.2;color:var(--label);letter-spacing:0.5px}
+.onb-sub{font-size:15px;color:var(--muted);text-align:center;line-height:1.55;margin-top:14px;max-width:280px}
+.onb-features{margin-top:32px;display:flex;flex-direction:column;gap:14px;width:100%}
+.onb-feat{display:flex;align-items:center;gap:14px}
+.onb-feat-icon{width:32px;font-size:22px;text-align:center;flex-shrink:0}
+.onb-feat-text{font-size:14px;color:var(--label)}
+
+/* Bank list */
+.bank-row{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:14px;background:var(--card);margin-bottom:9px;cursor:pointer;border:2px solid transparent;transition:border-color 0.15s}
+.bank-row.selected{border-color:var(--terra);background:rgba(126,53,32,0.05)}
+.bank-logo{width:46px;height:46px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;letter-spacing:0.5px}
+.bank-name{flex:1;font-size:15px;font-weight:500;color:var(--label)}
+.bank-check{color:var(--terra);font-size:20px;font-weight:600}
+
+/* AGB consent */
+.agb-box{background:var(--card);border-radius:14px;padding:14px 16px;max-height:140px;overflow-y:auto;margin-bottom:16px;border:1px solid var(--sep)}
+.agb-box::-webkit-scrollbar{display:none}
+.agb-text{font-size:11px;color:var(--muted);line-height:1.7}
+.agb-text strong{color:var(--label);font-weight:600}
+.consent-row{display:flex;align-items:flex-start;gap:13px;padding:14px 16px;background:var(--card);border-radius:14px;margin-bottom:9px;cursor:pointer;border:1.5px solid transparent;transition:all 0.15s}
+.consent-row.checked{background:rgba(126,53,32,0.05);border-color:rgba(126,53,32,0.2)}
+.checkbox{width:24px;height:24px;border-radius:6px;border:2px solid var(--sep);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all 0.15s;margin-top:1px}
+.consent-row.checked .checkbox{background:var(--terra);border-color:var(--terra);color:var(--bg)}
+.consent-content{flex:1}
+.consent-title{font-size:13px;font-weight:600;color:var(--label);margin-bottom:3px;display:flex;align-items:center;gap:6px}
+.consent-desc{font-size:12px;color:var(--muted);line-height:1.5}
+
+/* Success screen */
+.success-icon{width:84px;height:84px;border-radius:42px;background:rgba(126,53,32,0.1);border:2px solid rgba(126,53,32,0.3);display:flex;align-items:center;justify-content:center;font-size:38px;margin-bottom:24px;color:var(--terra)}
+.success-checks{width:100%;display:flex;flex-direction:column;gap:9px;margin-top:24px;margin-bottom:24px}
+.success-check{background:rgba(126,53,32,0.06);border-radius:11px;padding:12px 16px;font-size:14px;color:var(--terra);font-weight:500}
+
+/* Detail screen */
+.detail-hero{background:var(--bg);padding:0 22px 24px;text-align:center;border-bottom:0.5px solid var(--sep)}
+.detail-icon{font-size:56px;margin-bottom:8px}
+.detail-amount{font-family:Georgia,serif;font-size:36px;font-weight:500;color:var(--label);letter-spacing:0.5px}
+.detail-store{font-size:18px;color:var(--label);font-weight:500;margin-top:6px}
+.detail-cat{font-size:13px;color:var(--muted);margin-top:3px}
+.detail-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(126,53,32,0.08);border-radius:14px;padding:5px 12px;margin-top:14px;font-size:12px;color:var(--terra);font-weight:600}
+
+.detail-info-row{display:flex;align-items:center;gap:14px;padding:13px 16px}
+.detail-info-icon{width:28px;font-size:18px;text-align:center;flex-shrink:0}
+.detail-info-label{flex:1;font-size:14px;color:var(--label)}
+.detail-info-value{font-size:14px;color:var(--muted);font-weight:500}
+
+/* Stats */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:18px}
+.stat-box{background:var(--card);border-radius:13px;padding:14px 16px}
+.stat-num{font-family:Georgia,serif;font-size:22px;font-weight:500;color:var(--label)}
+.stat-lbl{font-size:11px;color:var(--muted);margin-top:3px}
+.cat-row{padding:12px 0}
+.cat-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;gap:8px}
+.cat-name{display:flex;align-items:center;gap:9px;font-size:14px;color:var(--label);font-weight:500}
+.cat-icon{font-size:18px;width:24px;text-align:center}
+.cat-amt{font-size:13px;color:var(--label);font-weight:600}
+.cat-bar{height:6px;background:var(--bg-soft);border-radius:3px;overflow:hidden}
+.cat-fill{height:100%;background:var(--terra);border-radius:3px;transition:width 0.8s ease}
+.cat-pct{font-size:11px;color:var(--muted);text-align:right;margin-top:4px}
+
+/* Eco card */
+.eco-card{background:linear-gradient(135deg,rgba(126,53,32,0.08),rgba(126,53,32,0.04));border-radius:16px;padding:18px;margin-top:16px;border:1px solid rgba(126,53,32,0.15)}
+.eco-title{font-size:14px;color:var(--terra);font-weight:600;margin-bottom:8px}
+.eco-text{font-size:13px;color:var(--label);line-height:1.55}
+.eco-text strong{color:var(--terra);font-weight:600}
+
+/* Status bar */
+.statusbar{display:flex;justify-content:space-between;align-items:center;padding:0 22px;font-size:14px;font-weight:600;color:var(--label);height:max(env(safe-area-inset-top), 14px);padding-top:env(safe-area-inset-top);min-height:14px}
+
+/* Toggle */
+.toggle-row{display:flex;align-items:center;gap:13px;padding:13px 16px}
+.toggle-icon{width:28px;font-size:20px;text-align:center;flex-shrink:0}
+.toggle-content{flex:1}
+.toggle-label{font-size:14px;color:var(--label);font-weight:500}
+.toggle-desc{font-size:12px;color:var(--muted);margin-top:2px}
+.toggle{width:46px;height:28px;border-radius:14px;background:var(--sep);position:relative;cursor:pointer;transition:background 0.2s;flex-shrink:0}
+.toggle.on{background:var(--terra)}
+.toggle-knob{width:22px;height:22px;border-radius:11px;background:#fff;position:absolute;top:3px;left:3px;transition:left 0.2s;box-shadow:0 2px 4px rgba(0,0,0,0.15)}
+.toggle.on .toggle-knob{left:21px}
+
+/* Logo SVG sizing */
+.brand-logo{display:block}
+
+/* Splash */
+.splash-anim{animation:splashIn 0.5s ease}
+@keyframes splashIn{from{opacity:0;transform:scale(0.95)}to{opacity:1;transform:scale(1)}}
+
+/* Notification banner */
+.notif{margin:0 18px 14px;background:rgba(126,53,32,0.06);border:1px solid rgba(126,53,32,0.15);border-radius:13px;padding:11px 14px;display:flex;align-items:center;gap:10px;animation:fadeIn 0.4s ease}
+.notif-icon{font-size:18px;flex-shrink:0}
+.notif-text{flex:1;min-width:0}
+.notif-t1{font-size:12px;color:var(--label);font-weight:600}
+.notif-t2{font-size:11px;color:var(--muted);margin-top:2px}
+.notif-close{color:var(--muted);font-size:18px;line-height:1;padding:0 4px;flex-shrink:0}
+
+/* Section label */
+.section-label{font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;font-weight:500;padding:18px 22px 8px}
+
+/* No-select for UI elements */
+.row,.btn,.tab,.pill,.consent-row,.bank-row,.toggle{user-select:none;-webkit-user-select:none}
+
+/* Confidence: keep readable on iPad too */
+@media (min-width: 500px) {
+  #app { max-width: 500px; left: 50%; transform: translateX(-50%); border-radius: 0; }
+}
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+//   EIGENBILD — Demo App
+//   Champagne & Espresso · Schwiizerdütsch · TKB-ready
+// ═══════════════════════════════════════════════════════════
+
+const T = {
+  // Onboarding
+  welcomeHead: "Nie meh\nPapier-Beleg",
+  welcomeSub: "Jedi Zahlig wird automatisch als digitale Quittung gspeicheret. Dini Beleg blibet uf dim Handy.",
+  feat1: "100% lokal — kei Cloud, kei Server",
+  feat2: "Automatisch nach jedere Zahlig",
+  feat3: "Weniger Papier — meh Übersicht",
+  feat4: "Sicher verbunden mit dinere Bank",
+  startBtn: "Jetz starte",
+  back: "Zrugg",
+
+  // Bank
+  bankStep: "Schritt 1 vo 3",
+  bankH: "Dini Bank",
+  bankSub: "Wähl dini Bank für die automatischi Belegerfassig",
+  bankInfo: "Alli Verbindige laufed über die sicheri PSD2 Open Banking Schnittstelle — Eigenbild gseht dini Passwörter nie.",
+  next: "Wiiter",
+
+  // Consent
+  consentStep: "Schritt 2 vo 3",
+  consentH: "Churzi Bestätigung",
+  consentSub: "Bitte les und bestätig die 3 Pünkt",
+  consent1Title: "Datenschutz",
+  consent1Desc: "Dini Daten bliibed nur uf dim Gerät. Mir gsehnd si nie.",
+  consent2Title: "Bankverbindig",
+  consent2Desc: "Mir lesed nur dini Zahlige. Dis Passwort gseh mir nie.",
+  consent3Title: "Kei Papierbon meh",
+  consent3Desc: "Du verzichtsch uf de drucktä Kassezettel, sofern es en digitale Beleg git.",
+  consentBtnPart: "Bitte alli 3 Pünkt bestätige",
+  consentBtnReady: "Alles bestätiget ✓",
+
+  // Success
+  successH: "Fertig!",
+  successSub: "isch erfolgriich verbunde. Ab jetz wird jedi Zahlig automatisch gspeicheret.",
+  successCheck1: "verbunde",
+  successCheck2: "Datenschutz bestätiget",
+  successCheck3: "Kei Papierbon meh nötig",
+  openApp: "App öffne →",
+
+  // Home
+  monthLabel: "Mai 2026 · Totali Usgabe",
+  receipts: "Beleg",
+  saved: "Zettel gspart",
+  bankConnected: "ZKB verbunde",
+  recentTitle: "Letschti Zahlige",
+  newPayment: "Neui Zahlig erfasst",
+  autoSaved: "automatisch gspeicheret",
+
+  // Filters
+  all: "Alli",
+
+  // Detail
+  receiptDetails: "Details",
+  date: "Datum",
+  paymentMethod: "Zahligsart",
+  category: "Kategorie",
+  paperSaved: "Papier gspart",
+  yes1: "Ja — 1 Kassezettel",
+  autoFromBank: "Automatisch via",
+  autoFromBank2: "Sicher und verschlüsselet.",
+  status: "Status",
+  statusAuto: "Automatisch erfasst",
+
+  // Stats
+  statsH: "Statistike",
+  statsSub: "Mai 2026",
+  totalSpend: "Totali Usgabe",
+  ecoSaved: "Bon gspart",
+  byCategory: "Nach Kategorie",
+  ecoTitle: "Du tuesch öppis Guets!",
+  ecoText: "Du hesch dä Monet <strong>6 Kassezettel</strong> gspart. Das sind öppe <strong>1.2 g Papier</strong> und sin en aktive Bytrag zum Umweltschutz.",
+
+  // Settings
+  settingsH: "Iistellige",
+  connectedBank: "Verbundnigi Bank",
+  zkbName: "Zürcher Kantonalbank",
+  connected: "Verbunde",
+  disconnect: "Verbindig trenne",
+  preferences: "Iistellige",
+  notifications: "Bnachrichtigige",
+  notifDesc: "Nach jedere Zahlig melde",
+  noPaper: "Kei Papierbon",
+  noPaperDesc: "Verzicht uf Kassezettel",
+  legal: "Rechtliches",
+  agbView: "AGBs azäige",
+  privacy: "Datenschutz",
+  consents: "Yywilligige",
+  resetDemo: "Demo zurücksetze",
+  version: "Eigenbild · Alli Daten lokal gspeicheret"
+};
+
+const BANKS = [
+  {id:"zkb",name:"Zürcher Kantonalbank",initials:"ZKB",color:"#003399"},
+  {id:"tkb",name:"Thurgauer Kantonalbank",initials:"TKB",color:"#005A37"},
+  {id:"ubs",name:"UBS Switzerland",initials:"UBS",color:"#E60000"},
+  {id:"post",name:"PostFinance",initials:"PF",color:"#FFCC00"},
+  {id:"raiff",name:"Raiffeisen",initials:"RB",color:"#FFB300"},
+  {id:"neon",name:"Neon",initials:"N",color:"#00C896"}
+];
+
+const RECEIPTS = [
+  {id:1,store:"Wuchemart",amount:34.50,date:"09.05.",time:"11:42",cat:"Lebensmittel",catIcon:"🛒",method:"Karte",items:["Bio Brot CHF 4.50","Milch 1L CHF 1.90","Salat CHF 3.20","Pasta 500g CHF 2.40","Restlichi Artikel CHF 22.50"]},
+  {id:2,store:"Tramfahrt",amount:12.80,date:"08.05.",time:"08:17",cat:"Verkehr",catIcon:"🚆",method:"Apple Pay",items:["Iizelbillette Kreuzlingen–Frauenfeld CHF 12.80"]},
+  {id:3,store:"Dorfbeckerei",amount:8.90,date:"07.05.",time:"07:24",cat:"Lebensmittel",catIcon:"🥖",method:"Karte",items:["Zopf gross CHF 6.50","Gipfeli 2 Stk CHF 2.40"]},
+  {id:4,store:"Bergbahn-Billette",amount:15.30,date:"07.05.",time:"13:22",cat:"Freiziit",catIcon:"⛰️",method:"Twint",items:["Tagesbillette Erwachsene CHF 15.30"]},
+  {id:5,store:"Chäserei am Märt",amount:22.60,date:"06.05.",time:"10:55",cat:"Lebensmittel",catIcon:"🧀",method:"Karte",items:["Greyerzer 200g CHF 11.20","Tilsiter 250g CHF 11.40"]},
+  {id:6,store:"Veloflickerei",amount:149.00,date:"05.05.",time:"14:10",cat:"Service",catIcon:"🚲",method:"Karte",items:["Service komplett CHF 120.00","Bremsbeläg CHF 29.00"]},
+  {id:7,store:"Öpfelmost-Stand",amount:8.50,date:"04.05.",time:"15:30",cat:"Lebensmittel",catIcon:"🍎",method:"Twint",items:["Öpfelmost 1L CHF 8.50"]},
+  {id:8,store:"Strandbad Iitritt",amount:62.00,date:"03.05.",time:"11:00",cat:"Freiziit",catIcon:"🏊",method:"Karte",items:["Saisonkarte CHF 62.00"]}
+];
+
+const CAT_COLORS = {
+  "Lebensmittel":"#7E3520",
+  "Verkehr":"#6B3820",
+  "Freiziit":"#8B5028",
+  "Service":"#4A2810"
+};
+
+// ═══════════════════════════════════════════════════════════
+//   STATE
+// ═══════════════════════════════════════════════════════════
+const state = {
+  screen: "onboarding",
+  step: 0,
+  bank: null,
+  consent: {a:false, b:false, c:false},
+  onboarded: false,
+  tab: "home",
+  filter: "Alli",
+  receipt: null,
+  showNotif: true,
+  push: true,
+  paper: true,
+  ecoCount: 6
+};
+
+function save() {
+  try {
+    localStorage.setItem("eigenbild-state", JSON.stringify({
+      onboarded: state.onboarded,
+      bank: state.bank,
+      push: state.push,
+      paper: state.paper
+    }));
+  } catch(e) {}
+}
+
+function load() {
+  try {
+    const s = localStorage.getItem("eigenbild-state");
+    if (s) {
+      const d = JSON.parse(s);
+      Object.assign(state, d);
+    }
+  } catch(e) {}
+}
+
+// ═══════════════════════════════════════════════════════════
+//   SVG: Eigenbild Logo (Profilportrait aus Beleglinien)
+// ═══════════════════════════════════════════════════════════
+const LOGO_SVG = `<svg viewBox="0 0 280 280" xmlns="http://www.w3.org/2000/svg" class="brand-logo">
+<rect width="280" height="280" fill="#EDE2D2"/>
+<g stroke="#2A1404">
+<line x1="50" y1="32" x2="115" y2="32" stroke-width="0.9" opacity="0.7"/>
+<line x1="58" y1="36" x2="113" y2="36" stroke-width="0.8" opacity="0.65"/>
+<line x1="68" y1="40" x2="112" y2="40" stroke-width="0.9" opacity="0.68"/>
+<line x1="78" y1="44" x2="113" y2="44" stroke-width="0.7" opacity="0.6"/>
+<line x1="89" y1="48" x2="114" y2="48" stroke-width="0.6" opacity="0.52"/>
+</g>
+<g stroke="#1A0E04">
+<line x1="115" y1="52" x2="195" y2="52" stroke-width="0.4" opacity="0.2"/>
+<line x1="112" y1="58" x2="200" y2="58" stroke-width="0.4" opacity="0.18"/>
+<line x1="109" y1="64" x2="205" y2="64" stroke-width="0.4" opacity="0.18"/>
+<line x1="107" y1="70" x2="209" y2="70" stroke-width="0.4" opacity="0.2"/>
+<line x1="105" y1="76" x2="212" y2="76" stroke-width="0.4" opacity="0.2"/>
+<line x1="104" y1="82" x2="214" y2="82" stroke-width="0.4" opacity="0.22"/>
+<line x1="103" y1="88" x2="215" y2="88" stroke-width="0.7" opacity="0.46"/>
+<line x1="104" y1="94" x2="214" y2="94" stroke-width="0.4" opacity="0.26"/>
+<line x1="106" y1="100" x2="216" y2="100" stroke-width="0.4" opacity="0.22"/>
+<line x1="108" y1="106" x2="217" y2="106" stroke-width="0.4" opacity="0.2"/>
+<line x1="111" y1="112" x2="219" y2="112" stroke-width="0.4" opacity="0.2"/>
+<line x1="113" y1="118" x2="222" y2="118" stroke-width="0.4" opacity="0.21"/>
+<line x1="116" y1="124" x2="226" y2="124" stroke-width="0.4" opacity="0.23"/>
+<line x1="119" y1="130" x2="232" y2="130" stroke-width="0.4" opacity="0.25"/>
+<line x1="121" y1="136" x2="228" y2="136" stroke-width="0.4" opacity="0.22"/>
+<line x1="124" y1="142" x2="222" y2="142" stroke-width="0.4" opacity="0.22"/>
+<line x1="127" y1="148" x2="220" y2="148" stroke-width="0.4" opacity="0.24"/>
+<line x1="131" y1="154" x2="218" y2="154" stroke-width="0.5" opacity="0.29"/>
+<line x1="134" y1="160" x2="216" y2="160" stroke-width="0.4" opacity="0.27"/>
+<line x1="138" y1="166" x2="214" y2="166" stroke-width="0.5" opacity="0.28"/>
+<line x1="142" y1="172" x2="208" y2="172" stroke-width="0.5" opacity="0.34"/>
+<line x1="146" y1="178" x2="199" y2="178" stroke-width="0.6" opacity="0.36"/>
+<line x1="151" y1="184" x2="186" y2="184" stroke-width="0.6" opacity="0.39"/>
+<line x1="157" y1="190" x2="178" y2="190" stroke-width="0.7" opacity="0.41"/>
+</g>
+<!-- Eye -->
+<path d="M180 100 Q188 92 197 92 Q205 94 207 100 Q202 106 192 107 Q182 106 180 100 Z" fill="#ECE0CE"/>
+<path d="M196 93 Q207 95 208 100 Q206 107 195 107 Q200 103 200 99 Q200 95 196 93 Z" fill="#6B3820"/>
+<path d="M198 94 Q207 97 207 101 Q205 106 197 106 Q202 102 201 99 Q201 96 198 94 Z" fill="#3A1A08"/>
+<ellipse cx="202" cy="100" rx="2.4" ry="2.8" fill="#1A0805"/>
+<ellipse cx="200" cy="98" rx="1.1" ry="1" fill="#ECE0CE" opacity="0.92"/>
+<path d="M180 100 Q190 91 199 92 Q204 93 207 100" fill="none" stroke="#1A0805" stroke-width="1.2" stroke-linecap="round"/>
+<path d="M181 102 Q192 107 202 106 Q206 104 207 100" fill="none" stroke="#7A4820" stroke-width="0.7" stroke-linecap="round" opacity="0.6"/>
+<line x1="183" y1="98" x2="180" y2="92" stroke="#1A0805" stroke-width="1" stroke-linecap="round"/>
+<line x1="190" y1="93" x2="188" y2="87" stroke="#1A0805" stroke-width="1" stroke-linecap="round"/>
+<line x1="197" y1="91" x2="196" y2="85" stroke="#1A0805" stroke-width="1" stroke-linecap="round"/>
+<line x1="203" y1="93" x2="205" y2="87" stroke="#1A0805" stroke-width="1" stroke-linecap="round"/>
+<!-- Lippen -->
+<path d="M137 156 Q150 153 161 156 Q168 153 173 156 Q166 161 156 162 Q146 163 137 156 Z" fill="#7E3520" opacity="0.55"/>
+<!-- Ohr -->
+<path d="M130 105 Q124 108 124 115 Q124 122 130 124 Q128 119 128 115 Q128 110 130 105 Z" fill="#D4A07A" opacity="0.7"/>
+<!-- Belege rechts -->
+<g stroke="#1A0E04">
+<line x1="208" y1="88" x2="265" y2="88" stroke-width="0.3" opacity="0.32"/>
+<line x1="209" y1="100" x2="263" y2="100" stroke-width="0.3" opacity="0.26"/>
+<line x1="216" y1="112" x2="270" y2="112" stroke-width="0.3" opacity="0.25"/>
+<line x1="219" y1="124" x2="270" y2="124" stroke-width="0.3" opacity="0.22"/>
+<line x1="216" y1="136" x2="263" y2="136" stroke-width="0.3" opacity="0.18"/>
+<line x1="214" y1="148" x2="255" y2="148" stroke-width="0.3" opacity="0.14"/>
+</g>
+</svg>`;
+
+const LOGO_SMALL = `<svg viewBox="0 0 280 280" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+<rect width="280" height="280" fill="#EDE2D2"/>
+<path d="M55 80 Q70 35 140 30 Q210 35 225 80 Q200 50 140 48 Q80 50 55 80 Z" fill="#2A1404"/>
+<path d="M70 100 Q72 70 140 65 Q208 70 210 100 Q210 155 140 220 Q70 155 70 100 Z" fill="#DDBFA0"/>
+<ellipse cx="180" cy="135" rx="14" ry="9" fill="#ECE0CE"/>
+<circle cx="180" cy="135" r="7" fill="#6B3820"/>
+<circle cx="180" cy="135" r="4" fill="#1A0805"/>
+<circle cx="182" cy="133" r="1.5" fill="#ECE0CE"/>
+<path d="M115 175 Q140 168 165 175 Q150 188 140 190 Q130 188 115 175 Z" fill="#7E3520"/>
+</svg>`;
+
+// ═══════════════════════════════════════════════════════════
+//   RENDER
+// ═══════════════════════════════════════════════════════════
+function $(html) {
+  const d = document.createElement("div");
+  d.innerHTML = html.trim();
+  return d.firstElementChild;
+}
+
+function render() {
+  const app = document.getElementById("app");
+  app.innerHTML = "";
+  if (!state.onboarded) {
+    renderOnboarding();
+  } else if (state.receipt) {
+    renderDetail();
+  } else {
+    renderMain();
+    renderTabBar();
+  }
+}
+
+function renderOnboarding() {
+  const app = document.getElementById("app");
+  if (state.step === 0) {
+    app.appendChild($(`
+<div class="screen splash-anim">
+  <div class="statusbar"><span>9:41</span><span></span></div>
+  <div class="onb-center">
+    <div class="onb-logo">${LOGO_SMALL}</div>
+    <h1 class="onb-headline">${T.welcomeHead.replace("\n","<br>")}</h1>
+    <p class="onb-sub">${T.welcomeSub}</p>
+    <div class="onb-features">
+      <div class="onb-feat"><span class="onb-feat-icon">🔒</span><span class="onb-feat-text">${T.feat1}</span></div>
+      <div class="onb-feat"><span class="onb-feat-icon">⚡</span><span class="onb-feat-text">${T.feat2}</span></div>
+      <div class="onb-feat"><span class="onb-feat-icon">🌿</span><span class="onb-feat-text">${T.feat3}</span></div>
+      <div class="onb-feat"><span class="onb-feat-icon">🏦</span><span class="onb-feat-text">${T.feat4}</span></div>
+    </div>
+  </div>
+  <div class="btn-area">
+    <button class="btn" onclick="goStep(1)">${T.startBtn}</button>
+  </div>
+</div>`));
+  }
+  else if (state.step === 1) {
+    app.appendChild($(`
+<div class="screen">
+  <div class="statusbar"><span>9:41</span><span></span></div>
+  <div class="header">
+    <button class="header-back" onclick="goStep(0)">← ${T.back}</button>
+    <p class="eyebrow" style="margin-top:14px">${T.bankStep}</p>
+    <h2 class="h2" style="margin-top:4px">${T.bankH}</h2>
+    <p class="subtitle">${T.bankSub}</p>
+  </div>
+  <div class="scroll" style="padding:6px 18px 14px">
+    ${BANKS.map(b => `
+      <div class="bank-row ${state.bank && state.bank.id === b.id ? 'selected' : ''}" onclick="selectBank('${b.id}')">
+        <div class="bank-logo" style="background:${b.color}1A;color:${b.color}">${b.initials}</div>
+        <span class="bank-name">${b.name}</span>
+        ${state.bank && state.bank.id === b.id ? '<span class="bank-check">✓</span>' : ''}
+      </div>
+    `).join("")}
+    <div style="background:rgba(196,168,124,0.1);border-radius:11px;padding:11px 14px;margin-top:6px;display:flex;gap:9px;align-items:flex-start">
+      <span style="font-size:14px">ℹ️</span>
+      <p style="color:var(--muted);font-size:11px;line-height:1.55">${T.bankInfo}</p>
+    </div>
+  </div>
+  <div class="btn-area">
+    <button class="btn" onclick="goStep(2)" ${!state.bank ? 'disabled' : ''}>${T.next}</button>
+  </div>
+</div>`));
+  }
+  else if (state.step === 2) {
+    const all = state.consent.a && state.consent.b && state.consent.c;
+    app.appendChild($(`
+<div class="screen">
+  <div class="statusbar"><span>9:41</span><span></span></div>
+  <div class="header">
+    <button class="header-back" onclick="goStep(1)">← ${T.back}</button>
+    <p class="eyebrow" style="margin-top:14px">${T.consentStep}</p>
+    <h2 class="h2" style="margin-top:4px">${T.consentH}</h2>
+    <p class="subtitle">${T.consentSub}</p>
+  </div>
+  <div class="scroll" style="padding:6px 18px 14px">
+    <div class="agb-box">
+      <p class="agb-text">
+        <strong>Allgemeini Gschäftsbedingige — Eigenbild AG</strong><br><br>
+        <strong>§1</strong> Alli Belegdaten werded ussschliesslich lokal uf dim Gerät gspeicheret. Kei Übertragig a externi Server.<br><br>
+        <strong>§2</strong> Mit dinere Yywilligig erteilsch du Eigenbild e Läsberechtigung für Transaktionsdaten via offizielli PSD2-Schnittstelle vo dinere Bank. Jederziit widerrüefbar.<br><br>
+        <strong>§3</strong> Du erklärsch dich bereit, uf Kassezettel z'verzichte, wenn en digitale Beleg gspeicheret isch.<br><br>
+        <strong>§4</strong> Es gilt Schwiizerisch Recht.
+      </p>
+    </div>
+    <div class="consent-row ${state.consent.a?'checked':''}" onclick="toggleConsent('a')">
+      <div class="checkbox">${state.consent.a?'✓':''}</div>
+      <div class="consent-content">
+        <div class="consent-title">🔒 ${T.consent1Title}</div>
+        <div class="consent-desc">${T.consent1Desc}</div>
+      </div>
+    </div>
+    <div class="consent-row ${state.consent.b?'checked':''}" onclick="toggleConsent('b')">
+      <div class="checkbox">${state.consent.b?'✓':''}</div>
+      <div class="consent-content">
+        <div class="consent-title">🏦 ${T.consent2Title}</div>
+        <div class="consent-desc">${T.consent2Desc}</div>
+      </div>
+    </div>
+    <div class="consent-row ${state.consent.c?'checked':''}" onclick="toggleConsent('c')">
+      <div class="checkbox">${state.consent.c?'✓':''}</div>
+      <div class="consent-content">
+        <div class="consent-title">🌿 ${T.consent3Title}</div>
+        <div class="consent-desc">${T.consent3Desc}</div>
+      </div>
+    </div>
+  </div>
+  <div class="btn-area">
+    <button class="btn" onclick="goStep(3)" ${!all?'disabled':''}>${all?T.consentBtnReady:T.consentBtnPart}</button>
+  </div>
+</div>`));
+  }
+  else if (state.step === 3) {
+    app.appendChild($(`
+<div class="screen">
+  <div class="statusbar"><span>9:41</span><span></span></div>
+  <div class="onb-center">
+    <div class="success-icon">✓</div>
+    <h2 class="onb-headline">${T.successH}</h2>
+    <p class="onb-sub"><strong style="color:var(--terra)">${state.bank.name}</strong> ${T.successSub}</p>
+    <div class="success-checks">
+      <div class="success-check">✓  ${state.bank.name} ${T.successCheck1}</div>
+      <div class="success-check">✓  ${T.successCheck2}</div>
+      <div class="success-check">✓  ${T.successCheck3}</div>
+    </div>
+  </div>
+  <div class="btn-area">
+    <button class="btn" onclick="finishOnboarding()">${T.openApp}</button>
+  </div>
+</div>`));
+  }
+}
+
+function renderMain() {
+  if (state.tab === "home") return renderHome();
+  if (state.tab === "stats") return renderStats();
+  if (state.tab === "settings") return renderSettings();
+}
+
+function renderHome() {
+  const app = document.getElementById("app");
+  const total = RECEIPTS.reduce((s,r) => s+r.amount, 0);
+  const cats = ["Alli", ...Array.from(new Set(RECEIPTS.map(r => r.cat)))];
+  const filtered = state.filter === "Alli" ? RECEIPTS : RECEIPTS.filter(r => r.cat === state.filter);
+
+  app.appendChild($(`
+<div class="screen">
+  <div class="statusbar"><span>9:41</span><span></span></div>
+  <div class="header" style="padding-bottom:8px">
+    <p class="eyebrow">Mai 2026</p>
+    <h1 class="h1">Mini Beleg</h1>
+  </div>
+  <div class="scroll">
+    <div class="total-hero">
+      <p class="total-label">${T.monthLabel}</p>
+      <p class="total-amount">CHF ${total.toFixed(2)}</p>
+      <div class="total-chips">
+        <span class="total-chip">${RECEIPTS.length} ${T.receipts}</span>
+        <span class="total-chip">🌿 ${state.ecoCount} ${T.saved}</span>
+        <span class="total-chip">🏦 ${T.bankConnected}</span>
+      </div>
+    </div>
+    ${state.showNotif ? `
+      <div class="notif">
+        <div class="notif-icon">🔔</div>
+        <div class="notif-text">
+          <div class="notif-t1">${T.newPayment}</div>
+          <div class="notif-t2">CHF 34.50 · Wuchemart · ${T.autoSaved} ✓</div>
+        </div>
+        <span class="notif-close" onclick="closeNotif()">×</span>
+      </div>` : ''}
+    <div style="padding:8px 18px 4px;display:flex;gap:7px;overflow-x:auto;-webkit-overflow-scrolling:touch">
+      ${cats.map(c => `<span class="pill ${state.filter===c?'active':''}" onclick="setFilter('${c}')">${c}</span>`).join("")}
+    </div>
+    <div style="padding:10px 18px 24px">
+      <div class="card">
+        ${filtered.map((r,i) => `
+          <div class="row" onclick="openReceipt(${r.id})">
+            <div class="row-left">${r.catIcon}</div>
+            <div class="row-content">
+              <div class="row-title">${r.store}</div>
+              <div class="row-sub">${r.date} · ${r.method}</div>
+            </div>
+            <div class="row-right">
+              <div class="row-amount">CHF ${r.amount.toFixed(2)}</div>
+              <div class="row-tag">✓ digital</div>
+            </div>
+          </div>
+          ${i < filtered.length - 1 ? '<div class="sep"></div>' : ''}
+        `).join("")}
+      </div>
+    </div>
+  </div>
+</div>`));
+}
+
+function renderStats() {
+  const app = document.getElementById("app");
+  const total = RECEIPTS.reduce((s,r) => s+r.amount, 0);
+  const cats = {};
+  RECEIPTS.forEach(r => cats[r.cat] = (cats[r.cat]||0) + r.amount);
+  const sortedCats = Object.entries(cats).sort((a,b) => b[1]-a[1]);
+  const catIcons = {"Lebensmittel":"🛒","Verkehr":"🚆","Freiziit":"⛰️","Service":"🔧"};
+
+  app.appendChild($(`
+<div class="screen">
+  <div class="statusbar"><span>9:41</span><span></span></div>
+  <div class="header" style="padding-bottom:8px">
+    <h1 class="h1">${T.statsH}</h1>
+    <p class="subtitle">${T.statsSub}</p>
+  </div>
+  <div class="scroll" style="padding:14px 18px 30px">
+    <div class="stat-grid">
+      <div class="stat-box">
+        <div class="stat-num">CHF ${total.toFixed(2)}</div>
+        <div class="stat-lbl">${T.totalSpend}</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">${state.ecoCount} 🌿</div>
+        <div class="stat-lbl">${T.ecoSaved}</div>
+      </div>
+    </div>
+    <p class="section-label" style="padding:0 0 8px">${T.byCategory}</p>
+    <div class="card" style="padding:8px 18px">
+      ${sortedCats.map(([cat,amt],i) => {
+        const pct = Math.round(amt/total*100);
+        return `
+          <div class="cat-row" ${i<sortedCats.length-1?'style="border-bottom:1px solid var(--sep);"':''}>
+            <div class="cat-head">
+              <div class="cat-name"><span class="cat-icon">${catIcons[cat]||"📦"}</span><span>${cat}</span></div>
+              <div class="cat-amt">CHF ${amt.toFixed(2)}</div>
+            </div>
+            <div class="cat-bar"><div class="cat-fill" style="width:${pct}%;background:${CAT_COLORS[cat]||'#7E3520'}"></div></div>
+            <div class="cat-pct">${pct}%</div>
+          </div>
+        `;
+      }).join("")}
+    </div>
+    <div class="eco-card">
+      <div class="eco-title">🌿 ${T.ecoTitle}</div>
+      <div class="eco-text">${T.ecoText}</div>
+    </div>
+  </div>
+</div>`));
+}
+
+function renderSettings() {
+  const app = document.getElementById("app");
+  app.appendChild($(`
+<div class="screen">
+  <div class="statusbar"><span>9:41</span><span></span></div>
+  <div class="header" style="padding-bottom:8px">
+    <h1 class="h1">${T.settingsH}</h1>
+  </div>
+  <div class="scroll" style="padding:0 18px 30px">
+
+    <p class="section-label" style="padding:14px 4px 8px">${T.connectedBank}</p>
+    <div class="card">
+      <div class="row">
+        <div class="row-left" style="background:${state.bank ? state.bank.color : '#003399'}1A;color:${state.bank ? state.bank.color : '#003399'};font-size:11px;font-weight:700">${state.bank ? state.bank.initials : 'ZKB'}</div>
+        <div class="row-content">
+          <div class="row-title">${state.bank ? state.bank.name : T.zkbName}</div>
+          <div style="color:var(--terra);font-size:11px;margin-top:3px;font-weight:600">✓ ${T.connected}</div>
+        </div>
+      </div>
+    </div>
+
+    <p class="section-label" style="padding:18px 4px 8px">${T.preferences}</p>
+    <div class="card">
+      <div class="toggle-row">
+        <span class="toggle-icon">🔔</span>
+        <div class="toggle-content">
+          <div class="toggle-label">${T.notifications}</div>
+          <div class="toggle-desc">${T.notifDesc}</div>
+        </div>
+        <div class="toggle ${state.push?'on':''}" onclick="togglePush()"><div class="toggle-knob"></div></div>
+      </div>
+      <div class="sep" style="margin-left:60px"></div>
+      <div class="toggle-row">
+        <span class="toggle-icon">🌿</span>
+        <div class="toggle-content">
+          <div class="toggle-label">${T.noPaper}</div>
+          <div class="toggle-desc">${T.noPaperDesc}</div>
+        </div>
+        <div class="toggle ${state.paper?'on':''}" onclick="togglePaper()"><div class="toggle-knob"></div></div>
+      </div>
+    </div>
+
+    <p class="section-label" style="padding:18px 4px 8px">${T.legal}</p>
+    <div class="card">
+      <div class="row">
+        <span style="font-size:18px;width:28px;text-align:center">📄</span>
+        <div class="row-content"><div class="row-title">${T.agbView}</div></div>
+        <span style="color:var(--muted)">›</span>
+      </div>
+      <div class="sep" style="margin-left:60px"></div>
+      <div class="row">
+        <span style="font-size:18px;width:28px;text-align:center">🔒</span>
+        <div class="row-content"><div class="row-title">${T.privacy}</div></div>
+        <span style="color:var(--muted)">›</span>
+      </div>
+      <div class="sep" style="margin-left:60px"></div>
+      <div class="row">
+        <span style="font-size:18px;width:28px;text-align:center">✉️</span>
+        <div class="row-content"><div class="row-title">${T.consents}</div></div>
+        <span style="color:var(--muted)">›</span>
+      </div>
+    </div>
+
+    <button class="btn btn-soft" style="margin-top:18px;color:var(--error)" onclick="resetDemo()">${T.resetDemo}</button>
+    <p style="text-align:center;font-size:11px;color:var(--muted);margin-top:14px;line-height:1.5">${T.version}</p>
+  </div>
+</div>`));
+}
+
+function renderDetail() {
+  const app = document.getElementById("app");
+  const r = state.receipt;
+  app.appendChild($(`
+<div class="screen">
+  <div class="statusbar"><span>9:41</span><span></span></div>
+  <div class="header" style="padding-bottom:8px">
+    <button class="header-back" onclick="closeReceipt()">← Beleg</button>
+  </div>
+  <div class="scroll">
+    <div class="detail-hero">
+      <div class="detail-icon">${r.catIcon}</div>
+      <div class="detail-amount">CHF ${r.amount.toFixed(2)}</div>
+      <div class="detail-store">${r.store}</div>
+      <div class="detail-cat">${r.cat}</div>
+      <div class="detail-badge">✓ Digital gspeicheret</div>
+    </div>
+
+    <p class="section-label">${T.receiptDetails}</p>
+    <div style="padding:0 18px">
+      <div class="card">
+        <div class="detail-info-row">
+          <span class="detail-info-icon">📅</span>
+          <span class="detail-info-label">${T.date}</span>
+          <span class="detail-info-value">${r.date} ${r.time}</span>
+        </div>
+        <div class="sep" style="margin-left:50px"></div>
+        <div class="detail-info-row">
+          <span class="detail-info-icon">💳</span>
+          <span class="detail-info-label">${T.paymentMethod}</span>
+          <span class="detail-info-value">${r.method}</span>
+        </div>
+        <div class="sep" style="margin-left:50px"></div>
+        <div class="detail-info-row">
+          <span class="detail-info-icon">🏷️</span>
+          <span class="detail-info-label">${T.category}</span>
+          <span class="detail-info-value">${r.cat}</span>
+        </div>
+        <div class="sep" style="margin-left:50px"></div>
+        <div class="detail-info-row">
+          <span class="detail-info-icon">🌿</span>
+          <span class="detail-info-label">${T.paperSaved}</span>
+          <span class="detail-info-value">${T.yes1}</span>
+        </div>
+      </div>
+    </div>
+
+    <p class="section-label">Artikel</p>
+    <div style="padding:0 18px">
+      <div class="card card-pad">
+        ${r.items.map((item,i) => `
+          <div style="display:flex;justify-content:space-between;padding:8px 0;${i<r.items.length-1?'border-bottom:1px solid var(--sep);':''}">
+            <span style="color:var(--label);font-size:13px;flex:1">${item.split("CHF")[0].trim()}</span>
+            <span style="color:var(--label);font-size:13px;font-weight:600">CHF ${item.split("CHF")[1]?.trim()}</span>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+
+    <div style="padding:18px 18px 30px">
+      <div style="background:rgba(126,53,32,0.06);border-radius:13px;padding:13px 15px;display:flex;gap:11px;align-items:flex-start;border:1px solid rgba(126,53,32,0.12)">
+        <span style="font-size:18px">🏦</span>
+        <p style="color:var(--label);font-size:12px;line-height:1.55"><strong style="color:var(--terra)">${T.autoFromBank} ${state.bank ? state.bank.name : 'ZKB'}</strong><br>${T.autoFromBank2}</p>
+      </div>
+    </div>
+  </div>
+</div>`));
+}
+
+function renderTabBar() {
+  const app = document.getElementById("app");
+  const tabs = [
+    {id:"home", icon:"🧾", label:"Beleg"},
+    {id:"stats", icon:"📊", label:"Statistik"},
+    {id:"settings", icon:"⚙️", label:"Iistellige"}
+  ];
+  const bar = $(`
+    <div class="tabbar">
+      ${tabs.map(t => `
+        <div class="tab ${state.tab===t.id?'active':''}" onclick="setTab('${t.id}')">
+          <div class="tab-icon" style="font-size:22px">${t.icon}</div>
+          <div class="tab-label">${t.label}</div>
+        </div>
+      `).join("")}
+    </div>
+  `);
+  app.appendChild(bar);
+}
+
+// ═══════════════════════════════════════════════════════════
+//   ACTIONS
+// ═══════════════════════════════════════════════════════════
+function goStep(n) {
+  state.step = n;
+  render();
+}
+function selectBank(id) {
+  state.bank = BANKS.find(b => b.id === id);
+  render();
+}
+function toggleConsent(key) {
+  state.consent[key] = !state.consent[key];
+  render();
+}
+function finishOnboarding() {
+  state.onboarded = true;
+  state.tab = "home";
+  state.step = 0;
+  save();
+  render();
+}
+function setTab(id) {
+  state.tab = id;
+  render();
+}
+function setFilter(c) {
+  state.filter = c;
+  render();
+}
+function openReceipt(id) {
+  state.receipt = RECEIPTS.find(r => r.id === id);
+  render();
+}
+function closeReceipt() {
+  state.receipt = null;
+  render();
+}
+function closeNotif() {
+  state.showNotif = false;
+  render();
+}
+function togglePush() {
+  state.push = !state.push;
+  save();
+  render();
+}
+function togglePaper() {
+  state.paper = !state.paper;
+  save();
+  render();
+}
+function resetDemo() {
+  if (confirm("Demo zurücksetze?")) {
+    state.onboarded = false;
+    state.step = 0;
+    state.bank = null;
+    state.consent = {a:false, b:false, c:false};
+    state.tab = "home";
+    state.receipt = null;
+    state.showNotif = true;
+    save();
+    render();
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+//   INIT
+// ═══════════════════════════════════════════════════════════
+load();
+render();
+
+// Prevent double-tap zoom on iOS
+let lastTouch = 0;
+document.addEventListener('touchend', (e) => {
+  const now = Date.now();
+  if (now - lastTouch <= 350) e.preventDefault();
+  lastTouch = now;
+}, {passive: false});
+</script>
+</body>
+</html>
